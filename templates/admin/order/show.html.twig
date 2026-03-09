@@ -1,0 +1,143 @@
+{% extends 'base.html.twig' %}
+{% block title %}Admin - Commande {{ order.reference }}{% endblock %}
+{% block body_class %}admin-page{% endblock %}
+
+{% block body %}
+<div class="admin-layout">
+    <aside class="admin-sidebar">
+        <div class="admin-sidebar__logo">
+            <a href="{{ path('app_home') }}">MAISON<span>MODE</span></a>
+        </div>
+        <nav class="admin-nav">
+            <a href="{{ path('admin_dashboard') }}" class="admin-nav__link">
+                <i class="ri-dashboard-line"></i> Dashboard
+            </a>
+            <a href="{{ path('admin_products') }}" class="admin-nav__link">
+                <i class="ri-shirt-line"></i> Produits
+            </a>
+            <a href="{{ path('admin_categories') }}" class="admin-nav__link">
+                <i class="ri-folder-line"></i> Catégories
+            </a>
+            <a href="{{ path('admin_orders') }}" class="admin-nav__link active">
+                <i class="ri-shopping-cart-line"></i> Commandes
+            </a>
+        </nav>
+        <div class="admin-sidebar__user">
+            <span>{{ app.user.fullName }}</span>
+            <a href="{{ path('app_logout') }}"><i class="ri-logout-box-line"></i></a>
+        </div>
+    </aside>
+
+    <main class="admin-main">
+        <div class="admin-header">
+            <div class="admin-header__back">
+                <a href="{{ path('admin_orders') }}" class="btn btn--ghost btn--sm">
+                    <i class="ri-arrow-left-line"></i> Retour
+                </a>
+                <h1 class="admin-header__title">Commande {{ order.reference }}</h1>
+            </div>
+        </div>
+
+        <div class="admin-grid">
+            <div class="admin-card">
+                <h2>Détails</h2>
+                <p>
+                    <span class="badge badge--{{ order.statusColor }}">{{ order.statusLabel }}</span>
+                    <br>
+                    Passée le {{ order.createdAt|date('d/m/Y H:i') }}
+                </p>
+                <p>
+                    Client :
+                    {% if order.user %}
+                        {{ order.user.fullName }} ({{ order.user.email }})
+                    {% else %}
+                        Invité
+                    {% endif %}
+                </p>
+
+                <h3>Adresse de livraison</h3>
+                {% if order.shippingAddress %}
+                    <p>
+                        {{ order.shippingAddress.firstName }} {{ order.shippingAddress.lastName }}<br>
+                        {{ order.shippingAddress.address }}{% if order.shippingAddress.address2 %}<br>{{ order.shippingAddress.address2 }}{% endif %}<br>
+                        {{ order.shippingAddress.postalCode }} {{ order.shippingAddress.city }}<br>
+                        {{ order.shippingAddress.country }}
+                    </p>
+                {% else %}
+                    <p>Aucune adresse enregistrée.</p>
+                {% endif %}
+            </div>
+
+            <div class="admin-card">
+                <h2>Articles</h2>
+                <div class="admin-table-wrap">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Produit</th>
+                                <th>Variante</th>
+                                <th>Qté</th>
+                                <th>Prix unitaire</th>
+                                <th>Sous-total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in order.items %}
+                            <tr>
+                                <td>{{ item.productName }}</td>
+                                <td>
+                                    {% if item.variant %}
+                                        {{ item.variant.size }}{% if item.variant.color %} • {{ item.variant.color }}{% endif %}
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+                                <td>{{ item.quantity }}</td>
+                                <td>{{ item.unitPrice|number_format(2, ',', ' ') }} €</td>
+                                <td>{{ item.subtotal|number_format(2, ',', ' ') }} €</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="order-summary admin-order-summary">
+                    <div class="order-summary__line">
+                        <span>Sous-total</span>
+                        <span>{{ (order.totalPrice - order.shippingCost)|number_format(2, ',', ' ') }} €</span>
+                    </div>
+                    <div class="order-summary__line">
+                        <span>Livraison</span>
+                        <span>{{ order.shippingCost|number_format(2, ',', ' ') }} €</span>
+                    </div>
+                    <div class="order-summary__line order-summary__line--total">
+                        <span>Total</span>
+                        <span>{{ order.totalPrice|number_format(2, ',', ' ') }} €</span>
+                    </div>
+                </div>
+
+                <form action="{{ path('admin_order_status', {id: order.id}) }}" method="POST" class="order-status-form">
+                    <label for="status">Modifier le statut</label>
+                    <select name="status" id="status">
+                        {% for value, label in {
+                            'pending': 'En attente',
+                            'paid': 'Payé',
+                            'processing': 'En traitement',
+                            'shipped': 'Expédié',
+                            'delivered': 'Livré',
+                            'cancelled': 'Annulé',
+                            'refunded': 'Remboursé'
+                        } %}
+                            <option value="{{ value }}" {% if order.status == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                    <button type="submit" class="btn btn--primary btn--sm">
+                        <i class="ri-save-line"></i> Mettre à jour
+                    </button>
+                </form>
+            </div>
+        </div>
+    </main>
+</div>
+{% endblock %}
+

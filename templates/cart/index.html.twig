@@ -1,0 +1,156 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mon Panier{% endblock %}
+
+{% block body %}
+<div class="container cart-page">
+    <h1 class="page-title">Mon Panier</h1>
+
+    {% if items|length > 0 %}
+    <div class="cart-layout">
+
+        {# Cart Items #}
+        <div class="cart-items" id="cartItems">
+            {% for item in items %}
+            <div class="cart-item" id="cart-item-{{ item.key }}">
+                <div class="cart-item__image">
+                    {% if item.product.imageName %}
+                    <img src="{{ vich_uploader_asset(item.product, 'imageFile') }}" alt="{{ item.product.name }}">
+                    {% else %}
+                    <div class="cart-item__placeholder"><i class="ri-image-line"></i></div>
+                    {% endif %}
+                </div>
+                <div class="cart-item__info">
+                    <a href="{{ path('app_product_show', {slug: item.product.slug}) }}" class="cart-item__name">
+                        {{ item.product.name }}
+                    </a>
+                    {% if item.variant %}
+                    <div class="cart-item__meta">
+                        {% if item.variant.color %}<span>Couleur: {{ item.variant.color }}</span>{% endif %}
+                        <span>Taille: {{ item.variant.size }}</span>
+                    </div>
+                    {% endif %}
+                    <div class="cart-item__price">
+                        {% if item.product.salePrice %}
+                        <span class="price price--sale">{{ item.product.salePrice|number_format(2, ',', ' ') }} €</span>
+                        {% else %}
+                        <span class="price">{{ item.product.price|number_format(2, ',', ' ') }} €</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="cart-item__controls">
+                    <div class="quantity-selector quantity-selector--sm">
+                        <button onclick="updateCartQty('{{ item.key }}', {{ item.quantity - 1 }})">
+                            <i class="ri-subtract-line"></i>
+                        </button>
+                        <input type="number" value="{{ item.quantity }}" min="1" readonly>
+                        <button onclick="updateCartQty('{{ item.key }}', {{ item.quantity + 1 }})">
+                            <i class="ri-add-line"></i>
+                        </button>
+                    </div>
+                    <span class="cart-item__subtotal" id="subtotal-{{ item.key }}">
+                        {{ item.subtotal|number_format(2, ',', ' ') }} €
+                    </span>
+                    <button class="cart-item__remove" onclick="removeFromCart('{{ item.key }}')" title="Supprimer">
+                        <i class="ri-delete-bin-line"></i>
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        {# Order Summary #}
+        <aside class="cart-summary">
+            <h2 class="cart-summary__title">Récapitulatif</h2>
+
+            <div class="cart-summary__line">
+                <span>Sous-total</span>
+                <span id="cartTotal">{{ total|number_format(2, ',', ' ') }} €</span>
+            </div>
+            <div class="cart-summary__line">
+                <span>Livraison</span>
+                <span id="cartShipping">
+                    {% if shipping == 0 %}
+                        <span class="text-success">Gratuite</span>
+                    {% else %}
+                        {{ shipping|number_format(2, ',', ' ') }} €
+                    {% endif %}
+                </span>
+            </div>
+
+            {% if total < 80 %}
+            <div class="cart-summary__free-shipping">
+                <div class="free-shipping-progress">
+                    <div
+                        class="free-shipping-progress__bar"
+                        style="width: {{ (total / 80 * 100 > 100 ? 100 : total / 80 * 100) }}%"
+                    ></div>
+                </div>
+                <p>Plus que <strong>{{ (80 - total)|number_format(2, ',', ' ') }} €</strong> pour la livraison gratuite !</p>
+            </div>
+            {% endif %}
+
+            <hr>
+
+            <div class="cart-summary__line cart-summary__line--total">
+                <span>Total</span>
+                <span id="cartGrandTotal">{{ (total + shipping)|number_format(2, ',', ' ') }} €</span>
+            </div>
+
+            {% if app.user %}
+            <a href="{{ path('app_order_checkout') }}" class="btn btn--primary btn--full btn--lg">
+                Passer la commande <i class="ri-arrow-right-line"></i>
+            </a>
+            {% else %}
+            <a href="{{ path('app_login', {_target_path: path('app_order_checkout')}) }}" class="btn btn--primary btn--full btn--lg">
+                Se connecter pour commander
+            </a>
+            {% endif %}
+
+            <a href="{{ path('app_shop') }}" class="btn btn--outline btn--full" style="margin-top: .75rem;">
+                <i class="ri-arrow-left-line"></i> Continuer mes achats
+            </a>
+
+            <div class="cart-summary__secure">
+                <i class="ri-shield-check-line"></i> Paiement 100% sécurisé par Stripe
+            </div>
+        </aside>
+
+    </div>
+    {% else %}
+    <div class="cart-empty">
+        <div class="cart-empty__icon"><i class="ri-shopping-bag-line"></i></div>
+        <h2>Votre panier est vide</h2>
+        <p>Découvrez nos collections et trouvez votre prochain coup de cœur.</p>
+        <a href="{{ path('app_shop') }}" class="btn btn--primary btn--lg">Commencer le shopping</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block javascripts %}
+<script>
+async function removeFromCart(key) {
+    const res = await fetch(`/panier/supprimer/${key}`, { method: 'POST' });
+    const data = await res.json();
+    if (data.success) {
+        document.getElementById(`cart-item-${key}`)?.remove();
+        document.getElementById('cartBadge').textContent = data.count;
+        if (data.count === 0) location.reload();
+    }
+}
+
+async function updateCartQty(key, qty) {
+    const formData = new FormData();
+    formData.append('key', key);
+    formData.append('quantity', qty);
+    const res = await fetch('/panier/mettre-a-jour', { method: 'POST', body: formData });
+    const data = await res.json();
+    if (data.success) {
+        document.getElementById('cartBadge').textContent = data.count;
+        if (data.count === 0) { location.reload(); return; }
+        location.reload(); // Simple reload to recalculate
+    }
+}
+</script>
+{% endblock %}

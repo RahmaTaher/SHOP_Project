@@ -1,0 +1,355 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ product.name }} | Maison Mode{% endblock %}
+
+{% block body %}
+{% set galleryImages = product.images ?? [] %}
+{% set galleryPrimary = null %}
+{% set hasUploadedImage = attribute(product, 'imageName') %}
+{% if hasUploadedImage %}
+    {% set galleryPrimary = vich_uploader_asset(product, 'imageFile') %}
+{% elseif galleryImages|length > 0 %}
+    {% set galleryPrimary = galleryImages|first %}
+{% endif %}
+{% if galleryPrimary and not hasUploadedImage %}
+    {% set galleryPrimary = galleryPrimary starts with 'http' ? galleryPrimary : asset('uploads/products/' ~ galleryPrimary) %}
+{% endif %}
+
+<section class="product-page container">
+    <nav class="breadcrumb" aria-label="Fil d'Ariane">
+        <a href="{{ path('app_home') }}">Accueil</a>
+        <i class="ri-arrow-right-s-line"></i>
+        <a href="{{ path('app_shop') }}">Boutique</a>
+        {% if product.category %}
+            <i class="ri-arrow-right-s-line"></i>
+            <a href="{{ path('app_shop', {category: product.category.slug}) }}">{{ product.category.name }}</a>
+        {% endif %}
+        <i class="ri-arrow-right-s-line"></i>
+        <span>{{ product.name }}</span>
+    </nav>
+
+    <div class="product-page__inner">
+        <div class="product-gallery">
+            <div class="product-gallery__main" id="mainImage">
+                {% if galleryPrimary %}
+                    <img src="{{ galleryPrimary }}" alt="{{ product.name }}" id="mainImg">
+                {% else %}
+                    <div class="product-gallery__placeholder"><i class="ri-image-line"></i></div>
+                {% endif %}
+
+                {% if product.discountPercent %}
+                    <span class="product-badge--sale">-{{ product.discountPercent }}%</span>
+                {% endif %}
+            </div>
+
+            {% if galleryImages|length > 0 or product.imageName %}
+                <div class="product-gallery__thumbs">
+                    {% if galleryPrimary %}
+                        <button class="thumb-btn active" type="button" onclick="setMainImage(this, '{{ galleryPrimary }}')">
+                            <img src="{{ galleryPrimary }}" alt="{{ product.name }}">
+                        </button>
+                    {% endif %}
+                    {% for img in galleryImages %}
+                        {% set imgUrl = img starts with 'http' ? img : asset('uploads/products/' ~ img) %}
+                        <button class="thumb-btn" type="button" onclick="setMainImage(this, '{{ imgUrl }}')">
+                            <img src="{{ imgUrl }}" alt="{{ product.name }} - visuel {{ loop.index }}">
+                        </button>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <div class="product-meta-chips">
+                {% if product.brand %}<span class="chip">{{ product.brand }}</span>{% endif %}
+                {% if product.category %}<span class="chip">{{ product.category.name }}</span>{% endif %}
+                {% if product.gender %}<span class="chip">{{ product.gender == 'women' ? 'Femme' : (product.gender == 'men' ? 'Homme' : product.gender|capitalize) }}</span>{% endif %}
+                <span class="chip chip--light">Créé le {{ product.createdAt|date('d.m.y') }}</span>
+            </div>
+        </div>
+
+        <div class="product-info">
+            {% if product.brand %}<span class="product-info__brand">{{ product.brand }}</span>{% endif %}
+            <h1 class="product-info__name">{{ product.name }}</h1>
+
+            <div class="product-info__rating">
+                {% set rating = product.averageRating %}
+                <div class="stars">
+                    {% for i in 1..5 %}
+                        <i class="ri-star-{% if i <= rating %}fill{% else %}line{% endif %}"></i>
+                    {% endfor %}
+                </div>
+                <span class="rating-count">{{ product.reviews|length }} avis vérifiés</span>
+            </div>
+
+            <div class="product-info__price">
+                {% if product.salePrice %}
+                    <span class="price price--sale price--lg">{{ product.salePrice|number_format(2, ',', ' ') }} €</span>
+                    <span class="price price--original">{{ product.price|number_format(2, ',', ' ') }} €</span>
+                {% else %}
+                    <span class="price price--lg">{{ product.price|number_format(2, ',', ' ') }} €</span>
+                {% endif %}
+            </div>
+
+            <div class="product-insight">
+                <p>Chaque pièce est coupée en petite série dans nos ateliers européens afin de garantir une finition impeccable et un tombé irréprochable.</p>
+            </div>
+
+            <div class="product-option">
+                {% set availableColors = [] %}
+                {% for variant in product.variants %}
+                    {% if variant.color and variant.color not in availableColors %}
+                        {% set availableColors = availableColors|merge([variant.color]) %}
+                    {% endif %}
+                {% endfor %}
+                {% if availableColors|length > 0 %}
+                    <label class="product-option__label">Couleur : <strong id="selectedColor">{{ availableColors|first }}</strong></label>
+                    <div class="color-selector" id="colorSelector">
+                        {% for variant in product.variants %}
+                            {% if variant.color and variant.colorHex %}
+                                <button class="color-btn" type="button"
+                                    style="background: {{ variant.colorHex }}"
+                                    data-color="{{ variant.color }}"
+                                    onclick="selectColor(this)">
+                                </button>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="product-option">
+                <div class="product-option__header">
+                    <label class="product-option__label">Taille</label>
+                    <a href="#" class="size-guide-link">Guide des tailles</a>
+                </div>
+                <div class="size-selector" id="sizeSelector">
+                    {% for variant in product.variants %}
+                        <button class="size-btn {% if not variant.isInStock %}size-btn--unavailable{% endif %}"
+                            type="button"
+                            data-variant-id="{{ variant.id }}"
+                            data-size="{{ variant.size }}"
+                            data-stock="{{ variant.stock }}"
+                            {% if not variant.isInStock %}disabled{% endif %}
+                            onclick="selectSize(this)">
+                            {{ variant.size }}
+                        </button>
+                    {% endfor %}
+                </div>
+                <p class="stock-indicator" id="stockIndicator"></p>
+            </div>
+
+            <div class="product-info__cart-actions">
+                <div class="quantity-selector">
+                    <button type="button" onclick="changeQty(-1)"><i class="ri-subtract-line"></i></button>
+                    <input type="number" id="quantity" value="1" min="1" max="10" readonly>
+                    <button type="button" onclick="changeQty(1)"><i class="ri-add-line"></i></button>
+                </div>
+                <button class="btn btn--primary btn--xl btn--add-to-cart-main" id="addToCartBtn" type="button" disabled>
+                    <i class="ri-shopping-bag-line"></i>
+                    <span>Sélectionnez une taille</span>
+                </button>
+                <button class="btn-icon btn-icon--lg wishlist-btn" type="button" aria-label="Ajouter aux favoris">
+                    <i class="ri-heart-line"></i>
+                </button>
+            </div>
+
+            <div class="product-guarantees">
+                <div class="guarantee"><i class="ri-truck-line"></i> Livraison offerte dès 80€</div>
+                <div class="guarantee"><i class="ri-refresh-line"></i> Retours gratuits sous 30j</div>
+                <div class="guarantee"><i class="ri-leaf-line"></i> Matières tracées & certifiées</div>
+            </div>
+
+            <div class="product-accordion">
+                <details class="accordion-item" open>
+                    <summary class="accordion-item__header">Description <i class="ri-add-line"></i></summary>
+                    <div class="accordion-item__body">
+                        <p>{{ product.description }}</p>
+                    </div>
+                </details>
+                <details class="accordion-item">
+                    <summary class="accordion-item__header">Composition & Entretien <i class="ri-add-line"></i></summary>
+                    <div class="accordion-item__body">
+                        <p>Fibres naturelles sélectionnées, lavage délicat à 30° recommandé. Repassage sur l'envers pour préserver la couleur.</p>
+                    </div>
+                </details>
+            </div>
+        </div>
+    </div>
+
+    <section class="product-story">
+        <div class="product-story__text">
+            <span class="section-tag">Édito Maison</span>
+            <h2 class="section-title">Des lignes architecturées, un confort seconde peau.</h2>
+            <p>Nous dessinons des silhouettes fluides qui accompagnent chacun de vos moments, de la journée de travail aux escapades improvisées. Chaque détail est travaillé : boutonneries en nacre véritable, poches fonctionnelles, doublures respirantes.</p>
+            <ul class="product-story__list">
+                <li><i class="ri-sparkling-line"></i> Finitions main & contrôle qualité pièce par pièce.</li>
+                <li><i class="ri-leaf-line"></i> Fibres sourcées auprès de filatures certifiées OEKO-TEX.</li>
+                <li><i class="ri-compass-3-line"></i> Coupe pensée pour se superposer aux essentiels du vestiaire.</li>
+            </ul>
+        </div>
+        <div class="product-story__panel">
+            <div class="story-panel__card">
+                <h3>Ateliers & Traçabilité</h3>
+                <p>Confection européenne, circuits courts et production raisonnée pour limiter le stock dormant.</p>
+                <div class="texture-slab">
+                    <span>Production</span>
+                    <strong>{{ product.category ? product.category.name : 'Collection permanente' }}</strong>
+                    <p>Série limitée à 150 exemplaires.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {% if galleryImages|length > 0 %}
+    <section class="product-lookbook">
+        <div class="lookbook-grid">
+            {% for img in galleryImages|slice(0,3) %}
+                {% set imgUrl = img starts with 'http' ? img : asset('uploads/products/' ~ img) %}
+                <figure class="lookbook-item lookbook-item--{{ loop.index }}">
+                    <img src="{{ imgUrl }}" alt="Inspiration {{ product.name }} {{ loop.index }}">
+                </figure>
+            {% endfor %}
+        </div>
+        <div class="lookbook-caption">
+            <span>Lookbook</span>
+            <p>Imaginez-la superposée à une maille texturée ou associée à un denim brut pour casser les codes.</p>
+        </div>
+    </section>
+    {% endif %}
+
+    <section class="product-specs">
+        <div class="spec-card">
+            <h3>Coupe</h3>
+            <p>Volume légèrement structuré, taille ajustée et longueur midi flatteuse pour toutes les morphologies.</p>
+        </div>
+        <div class="spec-card">
+            <h3>Matière</h3>
+            <p>Mix lin-viscose ou coton premium selon la variante, sélectionné pour sa douceur et sa tenue.</p>
+        </div>
+        <div class="spec-card">
+            <h3>Livraison</h3>
+            <p>Expédition sous 24 h depuis notre atelier lyonnais. Livraison express offerte dès 80 €.</p>
+        </div>
+        <div class="spec-card">
+            <h3>Retours</h3>
+            <p>Essayez chez vous : retours gratuits sous 30 jours avec enveloppe prépayée incluse.</p>
+        </div>
+    </section>
+
+    {% set approvedReviews = product.reviews|filter(r => r.isApproved) %}
+    {% if approvedReviews|length > 0 %}
+        <section class="product-reviews">
+            <h2 class="section-title">Avis clients ({{ approvedReviews|length }})</h2>
+            <div class="reviews-grid">
+                {% for review in approvedReviews %}
+                    <div class="review-card">
+                        <div class="review-card__header">
+                            <span class="review-card__author">{{ review.user.firstName }}</span>
+                            <div class="stars stars--sm">
+                                {% for i in 1..5 %}
+                                    <i class="ri-star-{% if i <= review.rating %}fill{% else %}line{% endif %}"></i>
+                                {% endfor %}
+                            </div>
+                            <span class="review-card__date">{{ review.createdAt|date('d/m/Y') }}</span>
+                        </div>
+                        {% if review.comment %}<p class="review-card__text">{{ review.comment }}</p>{% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
+
+    {% if similar|length > 0 %}
+        <section class="section products-section">
+            <div class="section-header">
+                <h2 class="section-title">Vous aimerez aussi</h2>
+            </div>
+            <div class="products-grid">
+                {% for p in similar %}
+                    {{ include('product/_card.html.twig', {product: p}) }}
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
+</section>
+{% endblock %}
+
+{% block javascripts %}
+{{ parent() }}
+<script>
+const productVariants = {{ product.variants|map(v => {
+    id: v.id,
+    size: v.size,
+    color: v.color,
+    stock: v.stock
+})|json_encode|raw }};
+
+let selectedVariantId = null;
+
+function selectSize(btn) {
+    document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    selectedVariantId = parseInt(btn.dataset.variantId);
+    const stock = parseInt(btn.dataset.stock);
+    const indicator = document.getElementById('stockIndicator');
+    if (!indicator) return;
+    if (stock <= 3) {
+        indicator.textContent = `Plus que ${stock} exemplaire${stock > 1 ? 's' : ''}`;
+        indicator.className = 'stock-indicator stock-indicator--low';
+    } else {
+        indicator.textContent = 'Disponible - expédition 24h';
+        indicator.className = 'stock-indicator stock-indicator--ok';
+    }
+    const addBtn = document.getElementById('addToCartBtn');
+    if (addBtn) {
+        addBtn.disabled = false;
+        addBtn.querySelector('span').textContent = 'Ajouter au panier';
+        addBtn.dataset.variantId = selectedVariantId;
+    }
+}
+
+function selectColor(btn) {
+    document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const label = document.getElementById('selectedColor');
+    if (label) label.textContent = btn.dataset.color;
+}
+
+function changeQty(delta) {
+    const input = document.getElementById('quantity');
+    if (!input) return;
+    const newVal = Math.max(1, Math.min(10, parseInt(input.value || '1', 10) + delta));
+    input.value = newVal;
+}
+
+function setMainImage(btn, src) {
+    const target = document.getElementById('mainImg');
+    if (!target) return;
+    target.src = src;
+    document.querySelectorAll('.thumb-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+}
+
+const addBtn = document.getElementById('addToCartBtn');
+if (addBtn) {
+    addBtn.addEventListener('click', async () => {
+        if (!selectedVariantId) return;
+        const qty = parseInt(document.getElementById('quantity').value, 10);
+        const formData = new FormData();
+        formData.append('productId', {{ product.id }});
+        formData.append('variantId', selectedVariantId);
+        formData.append('quantity', qty);
+
+        const res = await fetch('{{ path('app_cart_add') }}', { method: 'POST', body: formData });
+        const data = await res.json();
+        if (data.success) {
+            const badge = document.getElementById('cartBadge');
+            if (badge) {
+                badge.textContent = data.count;
+                badge.style.display = data.count > 0 ? 'flex' : 'none';
+            }
+            showNotification('Ajouté au panier !');
+        }
+    });
+}
+</script>
+{% endblock %}

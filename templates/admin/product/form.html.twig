@@ -1,0 +1,91 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ isNew ? 'Nouveau produit' : 'Modifier: ' ~ product.name }}{% endblock %}
+{% block body_class %}admin-page{% endblock %}
+
+{% block body %}
+<div class="admin-layout">
+    <aside class="admin-sidebar">
+        <div class="admin-sidebar__logo"><a href="{{ path('app_home') }}">MAISON<span>MODE</span></a></div>
+        <nav class="admin-nav">
+            <a href="{{ path('admin_dashboard') }}" class="admin-nav__link"><i class="ri-dashboard-line"></i> Dashboard</a>
+            <a href="{{ path('admin_products') }}" class="admin-nav__link active"><i class="ri-shirt-line"></i> Produits</a>
+            <a href="{{ path('admin_categories') }}" class="admin-nav__link"><i class="ri-folder-line"></i> Catégories</a>
+            <a href="{{ path('admin_orders') }}" class="admin-nav__link"><i class="ri-shopping-cart-line"></i> Commandes</a>
+        </nav>
+        <div class="admin-sidebar__user">
+            <span>{{ app.user.fullName }}</span>
+            <a href="{{ path('app_logout') }}"><i class="ri-logout-box-line"></i></a>
+        </div>
+    </aside>
+    <main class="admin-main">
+        <div class="admin-header">
+            <div class="admin-header__back">
+                <a href="{{ path('admin_products') }}" class="btn btn--ghost btn--sm"><i class="ri-arrow-left-line"></i> Retour</a>
+                <h1 class="admin-header__title">{{ isNew ? 'Nouveau produit' : 'Modifier le produit' }}</h1>
+            </div>
+        </div>
+
+        <div class="admin-card">
+            {{ form_start(form, {attr: {class: 'admin-form', enctype: 'multipart/form-data'}}) }}
+                <div class="admin-form__grid">
+                    <div class="admin-form__main">
+                        <div class="form-group">
+                            {{ form_label(form.name) }}
+                            {{ form_widget(form.name, {attr: {class: 'form-input'}}) }}
+                            {{ form_errors(form.name) }}
+                        </div>
+                        <div class="form-group">
+                            {{ form_label(form.description) }}
+                            {{ form_widget(form.description, {attr: {class: 'form-input'}}) }}
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                {{ form_label(form.price) }}
+                                {{ form_widget(form.price) }}
+                            </div>
+                            <div class="form-group">
+                                {{ form_label(form.salePrice) }}
+                                {{ form_widget(form.salePrice) }}
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                {{ form_label(form.brand) }}
+                                {{ form_widget(form.brand, {attr: {class: 'form-input'}}) }}
+                            </div>
+                            <div class="form-group">
+                                {{ form_label(form.gender) }}
+                                {{ form_widget(form.gender, {attr: {class: 'form-select'}}) }}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="admin-form__sidebar">
+                        <div class="form-group">
+                            {{ form_label(form.category) }}
+                            {{ form_widget(form.category, {attr: {class: 'form-select'}}) }}
+                        </div>
+                        <div class="form-group">
+                            {{ form_label(form.imageFile) }}
+                            {{ form_widget(form.imageFile) }}
+                        </div>
+                        <div class="form-group form-group--toggle">
+                            {{ form_widget(form.isActive) }}
+                            {{ form_label(form.isActive) }}
+                        </div>
+                        <div class="form-group form-group--toggle">
+                            {{ form_widget(form.isFeatured) }}
+                            {{ form_label(form.isFeatured) }}
+                        </div>
+                    </div>
+                </div>
+                <div class="admin-form__footer">
+                    <button type="submit" class="btn btn--primary btn--lg">
+                        <i class="ri-save-line"></i> {{ isNew ? 'Créer le produit' : 'Sauvegarder' }}
+                    </button>
+                    <a href="{{ path('admin_products') }}" class="btn btn--outline">Annuler</a>
+                </div>
+            {{ form_end(form) }}
+        </div>
+    </main>
+</div>
+{% endblock %}

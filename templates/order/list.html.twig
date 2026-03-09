@@ -1,0 +1,35 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes commandes{% endblock %}
+
+{% block body %}
+<div class="container">
+    <h1 class="page-title">Mes commandes</h1>
+
+    {% if orders|length > 0 %}
+    <div class="orders-list">
+        {% for order in orders %}
+        <div class="order-card">
+            <div class="order-card__header">
+                <span class="order-card__ref">{{ order.reference }}</span>
+                <span class="order-card__date">{{ order.createdAt|date('d/m/Y') }}</span>
+                <span class="badge badge--{{ order.statusColor }}">{{ order.statusLabel }}</span>
+            </div>
+            <div class="order-card__body">
+                <span>{{ order.items|length }} article(s)</span>
+                <span class="order-card__total">{{ order.totalPrice|number_format(2, ',', ' ') }} €</span>
+            </div>
+            <a href="{{ path('app_order_show', {id: order.id}) }}" class="btn btn--outline btn--sm">Voir le détail</a>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <i class="ri-shopping-bag-line"></i>
+        <h2>Aucune commande</h2>
+        <p>Vous n'avez pas encore passé de commande.</p>
+        <a href="{{ path('app_shop') }}" class="btn btn--primary">Découvrir la boutique</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,81 @@
+{% extends 'base.html.twig' %}
+{% block title %}Admin - Commandes{% endblock %}
+{% block body_class %}admin-page{% endblock %}
+
+{% block body %}
+<div class="admin-layout">
+    <aside class="admin-sidebar">
+        <div class="admin-sidebar__logo">
+            <a href="{{ path('app_home') }}">MAISON<span>MODE</span></a>
+        </div>
+        <nav class="admin-nav">
+            <a href="{{ path('admin_dashboard') }}" class="admin-nav__link">
+                <i class="ri-dashboard-line"></i> Dashboard
+            </a>
+            <a href="{{ path('admin_products') }}" class="admin-nav__link">
+                <i class="ri-shirt-line"></i> Produits
+            </a>
+            <a href="{{ path('admin_categories') }}" class="admin-nav__link">
+                <i class="ri-folder-line"></i> Catégories
+            </a>
+            <a href="{{ path('admin_orders') }}" class="admin-nav__link active">
+                <i class="ri-shopping-cart-line"></i> Commandes
+            </a>
+        </nav>
+        <div class="admin-sidebar__user">
+            <span>{{ app.user.fullName }}</span>
+            <a href="{{ path('app_logout') }}"><i class="ri-logout-box-line"></i></a>
+        </div>
+    </aside>
+
+    <main class="admin-main">
+        <div class="admin-header">
+            <h1 class="admin-header__title">Commandes</h1>
+        </div>
+
+        <div class="admin-card">
+            <div class="admin-table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Référence</th>
+                            <th>Client</th>
+                            <th>Date</th>
+                            <th>Montant</th>
+                            <th>Statut</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in orders %}
+                        <tr>
+                            <td><strong>{{ order.reference }}</strong></td>
+                            <td>{{ order.user ? order.user.fullName : 'Invité' }}</td>
+                            <td>{{ order.createdAt|date('d/m/Y H:i') }}</td>
+                            <td>{{ order.totalPrice|number_format(2, ',', ' ') }} €</td>
+                            <td>
+                                <span class="badge badge--{{ order.statusColor }}">{{ order.statusLabel }}</span>
+                            </td>
+                            <td class="admin-table__actions">
+                                <a href="{{ path('admin_order_show', {id: order.id}) }}" class="btn btn--ghost btn--sm">
+                                    <i class="ri-eye-line"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="6" class="text-center">Aucune commande pour le moment.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="pagination">
+                {{ knp_pagination_render(orders) }}
+            </div>
+        </div>
+    </main>
+</div>
+{% endblock %}
+

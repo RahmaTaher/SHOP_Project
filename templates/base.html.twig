@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="fr">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>{% block title %}Maison Mode{% endblock %}</title>
+
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+        <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+        <link rel="icon" href="{{ asset('images/favicon.svg') }}" type="image/svg+xml">
+        <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+
+        {% block stylesheets %}{% endblock %}
+
+        {% block javascripts %}
+            {% block importmap %}{{ importmap('app') }}{% endblock %}
+            <script src="{{ asset('js/app.js') }}" defer></script>
+        {% endblock %}
+    </head>
+    <body class="{% block body_class %}{% endblock %}">
+        <div class="site-wrapper">
+            <header class="navbar" id="navbar">
+                <div class="navbar__inner">
+                    <a href="{{ path('app_home') }}" class="navbar__logo">MAISON<span class="navbar__logo-accent">MODE</span></a>
+                    <nav class="navbar__nav" aria-label="Navigation principale">
+                        <a class="nav-link" href="{{ path('app_home') }}">Accueil</a>
+                        <a class="nav-link" href="{{ path('app_shop') }}">Boutique</a>
+                        <div class="nav-item--dropdown">
+                            <button class="nav-link" type="button" aria-haspopup="true">Univers</button>
+                            <div class="nav-dropdown">
+                                <a href="{{ path('app_shop', {gender: 'women'}) }}">Femme</a>
+                                <a href="{{ path('app_shop', {gender: 'men'}) }}">Homme</a>
+                                <a href="{{ path('app_shop', {gender: 'kids'}) }}">Enfant</a>
+                                <a href="{{ path('app_shop', {sale: 1}) }}" class="nav-link--sale">Soldes</a>
+                            </div>
+                        </div>
+                        <a class="nav-link" href="{{ path('app_shop', {sort: 'newest'}) }}">Nouveautés</a>
+                        <a class="nav-link" href="{{ path('app_shop', {sale: 1}) }}">Outlet</a>
+                    </nav>
+                    <div class="navbar__actions">
+                        <button class="navbar__action-btn" id="searchToggle" aria-label="Rechercher">
+                            <i class="ri-search-line"></i>
+                        </button>
+                        <a class="navbar__action-btn" href="{{ path('app_cart_index') }}" aria-label="Voir le panier">
+                            <i class="ri-shopping-bag-line"></i>
+                            <span id="cartBadge" class="cart-badge" style="display:none">0</span>
+                        </a>
+                        {% if app.user %}
+                            <div class="navbar__user-dropdown">
+                                <button class="navbar__action-btn" aria-label="Mon compte">
+                                    <i class="ri-user-line"></i>
+                                </button>
+                                <div class="navbar__user-menu">
+                                    <span class="user-menu__name">{{ app.user.firstName }} {{ app.user.lastName }}</span>
+                                    <a href="{{ path('app_order_list') }}">Mes commandes</a>
+                                    <a href="{{ path('app_logout') }}" class="user-menu__logout">Déconnexion</a>
+                                </div>
+                            </div>
+                        {% else %}
+                            <a class="btn btn--ghost" href="{{ path('app_login') }}">Connexion</a>
+                        {% endif %}
+                        <button class="navbar__menu-btn" id="menuToggle" aria-label="Ouvrir le menu">
+                            <i class="ri-menu-line"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="navbar__search" id="searchBar">
+                    <form action="{{ path('app_shop') }}" class="search-form">
+                        <i class="ri-search-line"></i>
+                        <input type="search" name="q" placeholder="Rechercher un article...">
+                        <button type="button" id="searchClose" class="search-close">
+                            <i class="ri-close-line"></i>
+                        </button>
+                    </form>
+                </div>
+            </header>
+
+            <div class="mobile-overlay" id="mobileOverlay"></div>
+            <aside class="mobile-menu" id="mobileMenu" aria-label="Navigation mobile">
+                <button class="mobile-menu__close" id="mobileClose"><i class="ri-close-line"></i></button>
+                <div class="mobile-menu__content">
+                    <a href="{{ path('app_home') }}">Accueil</a>
+                    <a href="{{ path('app_shop') }}">Boutique</a>
+                    <a href="{{ path('app_shop', {gender: 'women'}) }}">Femme</a>
+                    <a href="{{ path('app_shop', {gender: 'men'}) }}">Homme</a>
+                    <a href="{{ path('app_shop', {gender: 'kids'}) }}">Enfant</a>
+                    <a href="{{ path('app_shop', {sale: 1}) }}" class="sale-link">Soldes</a>
+                    <hr>
+                    {% if app.user %}
+                        <a href="{{ path('app_order_list') }}">Mes commandes</a>
+                        <a href="{{ path('app_logout') }}">Déconnexion</a>
+                    {% else %}
+                        <a href="{{ path('app_login') }}">Connexion</a>
+                        <a href="{{ path('app_register') }}">Inscription</a>
+                    {% endif %}
+                </div>
+            </aside>
+
+            {% if app.flashes is not empty %}
+                <div class="flash-container">
+                    {% for type, messages in app.flashes %}
+                        {% for message in messages %}
+                            <div class="flash flash--{{ type }}">{{ message }}</div>
+                        {% endfor %}
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <main class="site-main">
+                {% block body %}{% endblock %}
+            </main>
+
+            <footer class="footer">
+                <div class="footer__inner">
+                    <div class="footer__brand">
+                        <a class="footer__logo" href="{{ path('app_home') }}">MAISON<span>MODE</span></a>
+                        <p>Maison Mode sélectionne des pièces intemporelles, fabriquées avec soin et pensées pour traverser les saisons.</p>
+                        <div class="footer__social">
+                            <a href="#" aria-label="Instagram"><i class="ri-instagram-line"></i></a>
+                            <a href="#" aria-label="Pinterest"><i class="ri-pinterest-line"></i></a>
+                            <a href="#" aria-label="TikTok"><i class="ri-tiktok-line"></i></a>
+                        </div>
+                    </div>
+                    <div class="footer__col">
+                        <h4>Aide</h4>
+                        <ul>
+                            <li><a href="{{ path('app_cart_index') }}">Livraison & Retours</a></li>
+                            <li><a href="{{ path('app_shop') }}">Guide des tailles</a></li>
+                            <li><a href="{{ path('app_shop', {sale: 1}) }}">Programme fidélité</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer__col">
+                        <h4>Maison</h4>
+                        <ul>
+                            <li><a href="{{ path('app_shop', {sort: 'newest'}) }}">Collection</a></li>
+                            <li><a href="{{ path('app_shop', {gender: 'women'}) }}">Atelier Femme</a></li>
+                            <li><a href="{{ path('app_shop', {gender: 'men'}) }}">Atelier Homme</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer__col">
+                        <h4>Newsletter</h4>
+                        <p>Recevez les lancements privés, éditos et invitations aux ventes.</p>
+                        <form class="footer__newsletter">
+                            <input type="email" placeholder="Votre email" aria-label="Email">
+                            <button type="submit"><i class="ri-arrow-right-line"></i></button>
+                        </form>
+                    </div>
+                </div>
+                <div class="footer__bottom">
+                    <p>&copy; {{ "now"|date('Y') }} Maison Mode. Tous droits réservés.</p>
+                    <div class="footer__legal">
+                        <a href="#">CGV</a>
+                        <a href="#">Politique de confidentialité</a>
+                        <a href="#">Mentions légales</a>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    </body>
+</html>

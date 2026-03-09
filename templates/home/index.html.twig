@@ -1,0 +1,162 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Accueil{% endblock %}
+
+{% block body %}
+
+{# HERO SECTION #}
+<section class="hero">
+    <div class="hero__media">
+        <img src="https://images.unsplash.com/photo-1558769132-cb1aea458c5e?w=1920&q=80" alt="Hero" class="hero__img" loading="eager">
+        <div class="hero__overlay"></div>
+    </div>
+    <div class="hero__content">
+        <span class="hero__badge">Nouvelle Collection</span>
+        <h1 class="hero__title">
+            L'élégance<br>
+            <em>au quotidien</em>
+        </h1>
+        <p class="hero__subtitle">Découvrez des pièces soigneusement sélectionnées<br>pour sublimer votre style</p>
+        <div class="hero__actions">
+            <a href="{{ path('app_shop', {gender: 'women'}) }}" class="btn btn--primary btn--lg">Femme</a>
+            <a href="{{ path('app_shop', {gender: 'men'}) }}" class="btn btn--outline btn--lg btn--outline-white">Homme</a>
+        </div>
+    </div>
+    <div class="hero__scroll-hint">
+        <span>Scroll</span>
+        <div class="hero__scroll-line"></div>
+    </div>
+</section>
+
+{# BANNER BAR #}
+<div class="banner-bar">
+    <div class="banner-bar__inner">
+        <span><i class="ri-truck-line"></i> Livraison gratuite dès 80€</span>
+        <span class="separator">|</span>
+        <span><i class="ri-refresh-line"></i> Retours sous 30 jours</span>
+        <span class="separator">|</span>
+        <span><i class="ri-shield-check-line"></i> Paiement sécurisé</span>
+        <span class="separator">|</span>
+        <span><i class="ri-customer-service-line"></i> Service client 7j/7</span>
+    </div>
+</div>
+
+{# CATEGORIES GRID #}
+<section class="section categories-section">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-tag">Explorer</span>
+            <h2 class="section-title">Nos Univers</h2>
+        </div>
+        <div class="categories-grid">
+            <a href="{{ path('app_shop', {gender: 'women'}) }}" class="category-card category-card--large">
+                <img src="https://images.unsplash.com/photo-1509631179647-0177331693ae?w=800&q=80" alt="Femme">
+                <div class="category-card__content">
+                    <h3>Femme</h3>
+                    <span class="category-card__cta">Découvrir <i class="ri-arrow-right-line"></i></span>
+                </div>
+            </a>
+            <a href="{{ path('app_shop', {gender: 'men'}) }}" class="category-card">
+                <img src="https://images.unsplash.com/photo-1490578474895-699cd4e2cf59?w=800&q=80" alt="Homme">
+                <div class="category-card__content">
+                    <h3>Homme</h3>
+                    <span class="category-card__cta">Découvrir <i class="ri-arrow-right-line"></i></span>
+                </div>
+            </a>
+            <a href="{{ path('app_shop', {gender: 'kids'}) }}" class="category-card">
+                <img src="https://images.unsplash.com/photo-1471286174890-9c112ffca5b4?w=800&q=80" alt="Enfant">
+                <div class="category-card__content">
+                    <h3>Enfant</h3>
+                    <span class="category-card__cta">Découvrir <i class="ri-arrow-right-line"></i></span>
+                </div>
+            </a>
+            <a href="{{ path('app_shop', {sale: 1}) }}" class="category-card category-card--sale">
+                <img src="https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=800&q=80" alt="Soldes">
+                <div class="category-card__content">
+                    <h3>Soldes</h3>
+                    <span class="category-card__badge">-30% à -70%</span>
+                    <span class="category-card__cta">Profiter <i class="ri-arrow-right-line"></i></span>
+                </div>
+            </a>
+        </div>
+    </div>
+</section>
+
+{# FEATURED PRODUCTS #}
+{% if featured %}
+<section class="section products-section">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-tag">Sélection</span>
+            <h2 class="section-title">Coups de Cœur</h2>
+            <a href="{{ path('app_shop') }}" class="section-link">Tout voir <i class="ri-arrow-right-line"></i></a>
+        </div>
+        <div class="products-grid">
+            {% for product in featured %}
+                {{ include('product/_card.html.twig', {product: product}) }}
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{# EDITORIAL BANNER #}
+<section class="editorial-banner">
+    <div class="editorial-banner__text">
+        <span class="section-tag">Tendance Printemps 2025</span>
+        <h2>La légèreté<br><em>comme art de vivre</em></h2>
+        <p>Des matières nobles, des coupes épurées et des teintes douces pour accueillir la belle saison.</p>
+        <a href="{{ path('app_shop') }}" class="btn btn--primary">Découvrir la collection</a>
+    </div>
+    <div class="editorial-banner__image">
+        <img src="https://images.unsplash.com/photo-1525507119028-ed4c629a60a3?w=900&q=80" alt="Collection Printemps">
+    </div>
+</section>
+
+{# NEW ARRIVALS #}
+{% if newArrivals %}
+<section class="section products-section">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-tag">Fraîchement arrivés</span>
+            <h2 class="section-title">Nouveautés</h2>
+            <a href="{{ path('app_shop', {sort: 'newest'}) }}" class="section-link">Tout voir <i class="ri-arrow-right-line"></i></a>
+        </div>
+        <div class="products-grid">
+            {% for product in newArrivals %}
+                {{ include('product/_card.html.twig', {product: product}) }}
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{# USP SECTION #}
+<section class="usp-section">
+    <div class="container">
+        <div class="usp-grid">
+            <div class="usp-item">
+                <div class="usp-item__icon"><i class="ri-truck-line"></i></div>
+                <h4>Livraison Express</h4>
+                <p>Recevez votre commande en 24-48h. Gratuite dès 80€ d'achat.</p>
+            </div>
+            <div class="usp-item">
+                <div class="usp-item__icon"><i class="ri-refresh-line"></i></div>
+                <h4>Retours Faciles</h4>
+                <p>Vous avez 30 jours pour changer d'avis. Retours gratuits.</p>
+            </div>
+            <div class="usp-item">
+                <div class="usp-item__icon"><i class="ri-shield-check-line"></i></div>
+                <h4>Paiement Sécurisé</h4>
+                <p>Transactions 100% sécurisées via Stripe. CB, PayPal acceptés.</p>
+            </div>
+            <div class="usp-item">
+                <div class="usp-item__icon"><i class="ri-award-line"></i></div>
+                <h4>Qualité Premium</h4>
+                <p>Des pièces sélectionnées avec soin, pour durer dans le temps.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

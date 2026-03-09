@@ -1,0 +1,47 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Commande {{ order.reference }}{% endblock %}
+
+{% block body %}
+<div class="container">
+    <h1 class="page-title">Commande {{ order.reference }}</h1>
+    <p class="order-meta">
+        <span class="badge badge--{{ order.statusColor }}">{{ order.statusLabel }}</span>
+        {{ order.createdAt|date('d/m/Y à H:i') }}
+    </p>
+
+    <div class="order-detail">
+        <div class="order-detail__items">
+            <h2>Articles</h2>
+            {% for item in order.items %}
+            <div class="order-item">
+                <div class="order-item__info">
+                    <span class="order-item__name">{{ item.productName }}</span>
+                    {% if item.variant %}
+                    <span class="order-item__meta">Taille: {{ item.variant.size }}, Couleur: {{ item.variant.color }}</span>
+                    {% endif %}
+                </div>
+                <span class="order-item__qty">× {{ item.quantity }}</span>
+                <span class="order-item__price">{{ item.subtotal|number_format(2, ',', ' ') }} €</span>
+            </div>
+            {% endfor %}
+        </div>
+        <aside class="order-detail__summary">
+            <div class="order-summary__line">
+                <span>Sous-total</span>
+                <span>{{ (order.totalPrice - order.shippingCost)|number_format(2, ',', ' ') }} €</span>
+            </div>
+            <div class="order-summary__line">
+                <span>Livraison</span>
+                <span>{{ order.shippingCost|number_format(2, ',', ' ') }} €</span>
+            </div>
+            <div class="order-summary__line order-summary__line--total">
+                <span>Total</span>
+                <span>{{ order.totalPrice|number_format(2, ',', ' ') }} €</span>
+            </div>
+        </aside>
+    </div>
+
+    <a href="{{ path('app_order_list') }}" class="btn btn--outline"><i class="ri-arrow-left-line"></i> Retour à mes commandes</a>
+</div>
+{% endblock %}

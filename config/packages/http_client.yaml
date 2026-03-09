@@ -1,0 +1,4 @@
+framework:
+    http_client:
+        default_options:
+            cafile: '%kernel.project_dir%/config/certs/cacert.pem'

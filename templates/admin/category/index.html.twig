@@ -1,0 +1,78 @@
+{% extends 'base.html.twig' %}
+{% block title %}Admin - Catégories{% endblock %}
+{% block body_class %}admin-page{% endblock %}
+
+{% block body %}
+<div class="admin-layout">
+    <aside class="admin-sidebar">
+        <div class="admin-sidebar__logo">
+            <a href="{{ path('app_home') }}">MAISON<span>MODE</span></a>
+        </div>
+        <nav class="admin-nav">
+            <a href="{{ path('admin_dashboard') }}" class="admin-nav__link">
+                <i class="ri-dashboard-line"></i> Dashboard
+            </a>
+            <a href="{{ path('admin_products') }}" class="admin-nav__link">
+                <i class="ri-shirt-line"></i> Produits
+            </a>
+            <a href="{{ path('admin_categories') }}" class="admin-nav__link active">
+                <i class="ri-folder-line"></i> Catégories
+            </a>
+            <a href="{{ path('admin_orders') }}" class="admin-nav__link">
+                <i class="ri-shopping-cart-line"></i> Commandes
+            </a>
+        </nav>
+        <div class="admin-sidebar__user">
+            <span>{{ app.user.fullName }}</span>
+            <a href="{{ path('app_logout') }}"><i class="ri-logout-box-line"></i></a>
+        </div>
+    </aside>
+
+    <main class="admin-main">
+        <div class="admin-header">
+            <h1 class="admin-header__title">Catégories</h1>
+            <a href="{{ path('admin_category_new') }}" class="btn btn--primary">
+                <i class="ri-add-line"></i> Nouvelle catégorie
+            </a>
+        </div>
+
+        <div class="admin-card">
+            <div class="admin-table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Nom</th>
+                            <th>Slug</th>
+                            <th>Parente</th>
+                            <th>Position</th>
+                            <th>Produits</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for category in categories %}
+                        <tr>
+                            <td><strong>{{ category.name }}</strong></td>
+                            <td>{{ category.slug }}</td>
+                            <td>{{ category.parent ? category.parent.name : '—' }}</td>
+                            <td>{{ category.position ?? '—' }}</td>
+                            <td>{{ category.products|length }}</td>
+                            <td class="admin-table__actions">
+                                <a href="{{ path('admin_category_edit', {id: category.id}) }}" class="btn btn--ghost btn--sm">
+                                    <i class="ri-edit-line"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="6" class="text-center">Aucune catégorie pour le moment.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+{% endblock %}
+

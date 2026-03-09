@@ -1,0 +1,97 @@
+{% extends 'base.html.twig' %}
+{% block title %}Admin - Produits{% endblock %}
+{% block body_class %}admin-page{% endblock %}
+
+{% block body %}
+<div class="admin-layout">
+    <aside class="admin-sidebar">
+        <div class="admin-sidebar__logo"><a href="{{ path('app_home') }}">MAISON<span>MODE</span></a></div>
+        <nav class="admin-nav">
+            <a href="{{ path('admin_dashboard') }}" class="admin-nav__link"><i class="ri-dashboard-line"></i> Dashboard</a>
+            <a href="{{ path('admin_products') }}" class="admin-nav__link active"><i class="ri-shirt-line"></i> Produits</a>
+            <a href="{{ path('admin_categories') }}" class="admin-nav__link"><i class="ri-folder-line"></i> Catégories</a>
+            <a href="{{ path('admin_orders') }}" class="admin-nav__link"><i class="ri-shopping-cart-line"></i> Commandes</a>
+        </nav>
+        <div class="admin-sidebar__user">
+            <span>{{ app.user.fullName }}</span>
+            <a href="{{ path('app_logout') }}"><i class="ri-logout-box-line"></i></a>
+        </div>
+    </aside>
+    <main class="admin-main">
+        <div class="admin-header">
+            <h1 class="admin-header__title">Produits</h1>
+            <a href="{{ path('admin_product_new') }}" class="btn btn--primary">
+                <i class="ri-add-line"></i> Nouveau produit
+            </a>
+        </div>
+
+        {% for type, msgs in app.flashes %}
+            {% for msg in msgs %}<div class="alert alert--{{ type }}">{{ msg }}</div>{% endfor %}
+        {% endfor %}
+
+        <div class="admin-card">
+            <div class="admin-table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Image</th>
+                            <th>Nom</th>
+                            <th>Catégorie</th>
+                            <th>Prix</th>
+                            <th>Statut</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for product in products %}
+                        <tr>
+                            <td>
+                                {% if product.imageName %}
+                                <img src="{{ vich_uploader_asset(product, 'imageFile') }}" alt="" class="admin-table__thumb">
+                                {% else %}
+                                <div class="admin-table__thumb-placeholder"><i class="ri-image-line"></i></div>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <strong>{{ product.name }}</strong>
+                                {% if product.brand %}<br><small>{{ product.brand }}</small>{% endif %}
+                            </td>
+                            <td>{{ product.category ? product.category.name : '—' }}</td>
+                            <td>
+                                {% if product.salePrice %}
+                                <span class="price price--sale">{{ product.salePrice }} €</span>
+                                <span class="price price--original--sm">{{ product.price }} €</span>
+                                {% else %}
+                                {{ product.price }} €
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if product.isActive %}
+                                <span class="badge badge--success">Actif</span>
+                                {% else %}
+                                <span class="badge badge--danger">Inactif</span>
+                                {% endif %}
+                                {% if product.isFeatured %}
+                                <span class="badge badge--warning">Vedette</span>
+                                {% endif %}
+                            </td>
+                            <td class="admin-table__actions">
+                                <a href="{{ path('app_product_show', {slug: product.slug}) }}" class="btn btn--ghost btn--sm" target="_blank"><i class="ri-eye-line"></i></a>
+                                <a href="{{ path('admin_product_edit', {id: product.id}) }}" class="btn btn--ghost btn--sm"><i class="ri-edit-line"></i></a>
+                                <form action="{{ path('admin_product_delete', {id: product.id}) }}" method="POST" style="display:inline" onsubmit="return confirm('Supprimer ce produit ?')">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ product.id) }}">
+                                    <button type="submit" class="btn btn--ghost btn--sm btn--danger"><i class="ri-delete-bin-line"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div class="pagination">
+                {{ knp_pagination_render(products) }}
+            </div>
+        </div>
+    </main>
+</div>
+{% endblock %}

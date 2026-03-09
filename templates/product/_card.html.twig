@@ -1,0 +1,101 @@
+{% set galleryPrimary = null %}
+{% if attribute(product, 'imageName') %}
+    {% set galleryPrimary = vich_uploader_asset(product, 'imageFile') %}
+{% elseif product.images is defined and product.images|length > 0 %}
+    {% set galleryPrimary = product.images|first %}
+{% endif %}
+{% if galleryPrimary and not attribute(product, 'imageName') %}
+    {% set galleryPrimary = galleryPrimary starts with 'http' ? galleryPrimary : asset('uploads/products/' ~ galleryPrimary) %}
+{% endif %}
+{% if not galleryPrimary %}
+    {# Fallback to a deterministic asset that matches the product name/slug #}
+    {% set fallbackSlug = product.slug ?: product.name|lower|replace({' ': '-', "'": '', '"': ''}) %}
+    {% set galleryPrimary = asset('images/products/' ~ fallbackSlug ~ '.jpg') %}
+{% endif %}
+
+<article class="product-card" data-id="{{ product.id }}">
+    <a href="{{ path('app_product_show', {slug: product.slug}) }}" class="product-card__image-link">
+        <div class="product-card__image-wrap">
+            {% if galleryPrimary %}
+                <img src="{{ galleryPrimary }}" alt="{{ product.name }}" class="product-card__img" loading="lazy">
+            {% else %}
+                <div class="product-card__placeholder"><i class="ri-image-line"></i></div>
+            {% endif %}
+
+            {% if product.discountPercent %}
+                <span class="product-card__badge product-card__badge--sale">-{{ product.discountPercent }}%</span>
+            {% endif %}
+
+            {% set totalStock = 0 %}
+            {% for v in product.variants %}{% set totalStock = totalStock + v.stock %}{% endfor %}
+            {% if totalStock == 0 %}
+                <span class="product-card__badge product-card__badge--sold">Épuisé</span>
+            {% endif %}
+        </div>
+
+        <div class="product-card__overlay">
+            <span class="product-card__quick-view">Aperçu rapide</span>
+        </div>
+    </a>
+
+    <div class="product-card__body">
+        {% if product.brand %}
+            <span class="product-card__brand">{{ product.brand }}</span>
+        {% endif %}
+        <h3 class="product-card__name">
+            <a href="{{ path('app_product_show', {slug: product.slug}) }}">{{ product.name }}</a>
+        </h3>
+
+        <div class="product-card__rating">
+            {% set rating = product.averageRating %}
+            {% for i in 1..5 %}
+                <i class="ri-star-{% if i <= rating %}fill{% else %}line{% endif %}"></i>
+            {% endfor %}
+            <span>({{ product.reviews|length }})</span>
+        </div>
+
+        <div class="product-card__price">
+            {% if product.salePrice %}
+                <span class="price price--sale">{{ product.salePrice|number_format(2, ',', ' ') }} €</span>
+                <span class="price price--original">{{ product.price|number_format(2, ',', ' ') }} €</span>
+            {% else %}
+                <span class="price">{{ product.price|number_format(2, ',', ' ') }} €</span>
+            {% endif %}
+        </div>
+
+        {# Color Swatches #}
+        {% set colors = [] %}
+        {% for variant in product.variants %}
+            {% if variant.color and variant.color not in colors %}
+                {% set colors = colors|merge([variant.color]) %}
+            {% endif %}
+        {% endfor %}
+        {% if colors|length > 1 %}
+        <div class="product-card__colors">
+            {% for variant in product.variants %}
+                {% if variant.color and variant.colorHex %}
+                <span class="color-dot" style="background: {{ variant.colorHex }}" title="{{ variant.color }}"></span>
+                {% endif %}
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="product-card__actions">
+        {% if totalStock > 0 %}
+        {% set firstVariant = product.variants|first %}
+        {% if firstVariant %}
+        <button class="btn btn--primary btn--sm btn--add-to-cart"
+            data-product-id="{{ product.id }}"
+            data-variant-id="{{ firstVariant.id }}">
+            <i class="ri-shopping-bag-line"></i> Ajouter
+        </button>
+        {% endif %}
+        {% else %}
+        <button class="btn btn--outline btn--sm" disabled>Épuisé</button>
+        {% endif %}
+        <button class="btn-icon wishlist-btn" aria-label="Wishlist">
+            <i class="ri-heart-line"></i>
+        </button>
+    </div>
+</article>
